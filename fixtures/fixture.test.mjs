@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -338,4 +339,37 @@ test("schema validation rejects malformed queries or labels", () => {
   commentBlock.queries[0].expectedRelevant[0].blockText =
     "// This comment must never become a searchable block.";
   assert.throws(() => validateQueriesFixture(commentBlock), /canonical non-comment block/);
+});
+
+test("query labels cannot read corpus notes through an escaping symlink", () => {
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "fixture-corpus-"));
+  const corpusRoot = path.join(tempRoot, "corpus");
+  const externalNote = path.join(tempRoot, "outside.md");
+  fs.mkdirSync(corpusRoot);
+  fs.writeFileSync(externalNote, "external content\n");
+  fs.symlinkSync(externalNote, path.join(corpusRoot, "linked.md"));
+
+  const fixture = {
+    schemaVersion: 1,
+    corpusRoot: "corpus",
+    queries: [
+      {
+        id: "external-note",
+        kind: "exact-term",
+        query: "external content",
+        expectedRelevant: [
+          { note: "linked.md", blockText: "external content" },
+        ],
+      },
+    ],
+  };
+
+  try {
+    assert.throws(
+      () => validateQueriesFixture(fixture, { corpusRoot }),
+      /note path escapes the corpus root/,
+    );
+  } finally {
+    fs.rmSync(tempRoot, { recursive: true, force: true });
+  }
 });

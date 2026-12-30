@@ -311,13 +311,27 @@ function loadCorpusBlocks(corpusRoot, noteRelativePath, where) {
     fail(where, "expected a safe relative .txt/.md note path");
   }
   const fullPath = path.join(corpusRoot, noteRelativePath);
-  const relative = path.relative(corpusRoot, fullPath);
-  if (relative.startsWith("..") || path.isAbsolute(relative)) {
+  let realCorpusRoot;
+  let realNotePath;
+  try {
+    realCorpusRoot = fs.realpathSync(corpusRoot);
+    realNotePath = fs.realpathSync(fullPath);
+  } catch (error) {
+    if (error.code === "ENOENT") {
+      fail(where, `corpus note does not exist: ${noteRelativePath}`);
+    }
+    throw error;
+  }
+  const relative = path.relative(realCorpusRoot, realNotePath);
+  if (
+    relative === ".." ||
+    relative.startsWith(`..${path.sep}`) ||
+    path.isAbsolute(relative)
+  ) {
     fail(where, "note path escapes the corpus root");
   }
-  if (!fs.existsSync(fullPath)) fail(where, `corpus note does not exist: ${noteRelativePath}`);
 
-  const content = fs.readFileSync(fullPath, "utf8");
+  const content = fs.readFileSync(realNotePath, "utf8");
   return canonicalBlocks(content);
 }
 

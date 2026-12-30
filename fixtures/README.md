@@ -26,10 +26,14 @@ starts Electron or touches the network.
 ## Commands
 
 ```sh
-node fixtures/generate.mjs           # regenerate segmentation.json + tree-listing.json
-node fixtures/generate.mjs --check   # verify checked-in goldens match generator output
-node --test fixtures/fixture.test.mjs
+mise install                         # select the project-pinned Node.js 22 tool
+mise exec -- node fixtures/generate.mjs           # regenerate segmentation.json + tree-listing.json
+mise exec -- node fixtures/generate.mjs --check   # verify checked-in goldens match generator output
+mise exec -- node --test fixtures/fixture.test.mjs
 ```
+
+The fixture tooling requires Node.js 22 or newer; `mise.toml` pins the Node.js
+major version used by these commands.
 
 `--check` exits non-zero if a checked-in golden differs from a fresh run. The
 CLI writes LF-only JSON with two-space indentation and a trailing newline.
