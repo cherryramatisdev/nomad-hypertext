@@ -40,11 +40,13 @@ Cargo aliases in `.cargo/config.toml` mirror these: `cargo fmt-check`,
 ## Offline CI
 
 `.github/workflows/offline-rust.yml` runs Rust formatting, Clippy and workspace
-tests plus the legacy fixture suite on macOS. It runs `cargo fetch --locked`
-before validation to populate the Cargo source cache. Clippy and tests use
-`--offline`, so missing locked dependencies fail rather than being downloaded
-during those checks. This makes dependency resolution deterministic; it does
-not sandbox arbitrary network access from test code.
+tests on macOS. The existing `.github/workflows/backward-compatibility.yml`
+runs the legacy fixture suite on Ubuntu for pull requests, so it is not repeated
+in the Rust workflow. The Rust workflow runs `cargo fetch --locked` before
+validation to populate the Cargo source cache. Clippy and tests use `--offline`,
+so missing locked dependencies fail rather than being downloaded during those
+checks. This makes dependency resolution deterministic; it does not sandbox
+arbitrary network access from test code.
 
 The workflow caches `~/.cargo/registry` and `~/.cargo/git` using the runner OS
 and `rust-port/Cargo.lock` hash. On a cold cache, the locked fetch step downloads

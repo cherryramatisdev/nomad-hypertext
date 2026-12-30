@@ -18,11 +18,6 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@1.98.1
         with:
@@ -42,11 +37,9 @@ jobs:
         working-directory: rust-port
         run: cargo fetch --locked
 
-      - name: Run Rust and fixture validation
+      - name: Run Rust validation
         run: |
           cd rust-port
           cargo fmt --all -- --check
           cargo clippy --workspace --all-targets --offline -- -D warnings
           cargo test --workspace --offline
-          cd ..
-          node --test fixtures/fixture.test.mjs
