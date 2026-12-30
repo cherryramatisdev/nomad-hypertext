@@ -307,6 +307,21 @@ test("schema validation rejects malformed tree listing fixtures", () => {
     fileBeforeDir.cases[0].expected[0],
   ];
   assert.throws(() => validateTreeListingFixture(fileBeforeDir), /directories must sort before files/);
+
+  const missingEntry = structuredClone(valid);
+  missingEntry.cases[0].expected.pop();
+  assert.throws(
+    () => validateTreeListingFixture(missingEntry),
+    /entries derived from virtualTree/,
+  );
+
+  const wrongTimestamp = structuredClone(valid);
+  wrongTimestamp.cases[0].expected[0].modifiedTime =
+    "2024-01-01T00:00:00.000Z";
+  assert.throws(
+    () => validateTreeListingFixture(wrongTimestamp),
+    /does not match the entry derived from virtualTree/,
+  );
 });
 
 test("schema validation rejects malformed queries or labels", () => {

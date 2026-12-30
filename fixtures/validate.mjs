@@ -216,6 +216,38 @@ function validateReadDirEntry(value, where, directory) {
   assertBoolean(value.isDir, `${where}.isDir`);
 }
 
+function expectedReadDirEntries(fixture, directory, descending) {
+  const entries = fixture.virtualTree[directory]
+    .filter((entry) => {
+      if (entry.name.startsWith(".")) return false;
+      const extension = entry.name.split(".").pop();
+      return entry.isDir || extension === "txt" || extension === "md";
+    })
+    .map((entry) => {
+      const title = entry.name.split(".")[0];
+      const parsedTitle = new Date(title);
+      const createdTime = Number.isNaN(parsedTitle.getTime())
+        ? entry.birthtime
+        : parsedTitle.toISOString();
+
+      return {
+        name: entry.name,
+        path: `${directory}/${entry.name}`,
+        createdTime,
+        modifiedTime: entry.mtime,
+        isDir: entry.isDir,
+      };
+    });
+
+  return entries.sort((a, b) => {
+    if (a.isDir && !b.isDir) return -1;
+    if (!a.isDir && b.isDir) return 1;
+    const timeDifference =
+      Date.parse(a.createdTime) - Date.parse(b.createdTime);
+    return descending ? -timeDifference : timeDifference;
+  });
+}
+
 export function validateTreeListingFixture(fixture) {
   assertObject(fixture, "treeListing");
   assertSchemaVersion(fixture.schemaVersion, "treeListing.schemaVersion");
@@ -286,6 +318,35 @@ export function validateTreeListingFixture(fixture) {
         if (wrongOrder) fail(entryWhere, "createdTime sort order is wrong");
       }
       previousTime = created;
+    }
+
+    const derivedEntries = expectedReadDirEntries(
+      fixture,
+      item.directory,
+      descending,
+    );
+    if (item.expected.length !== derivedEntries.length) {
+      fail(
+        `${where}.expected`,
+        `expected ${derivedEntries.length} entries derived from virtualTree`,
+      );
+    }
+    for (const [entryIndex, derivedEntry] of derivedEntries.entries()) {
+      const actualEntry = item.expected[entryIndex];
+      for (const key of [
+        "name",
+        "path",
+        "createdTime",
+        "modifiedTime",
+        "isDir",
+      ]) {
+        if (actualEntry[key] !== derivedEntry[key]) {
+          fail(
+            `${where}.expected[${entryIndex}].${key}`,
+            `does not match the entry derived from virtualTree (expected ${JSON.stringify(derivedEntry[key])})`,
+          );
+        }
+      }
     }
   });
 
