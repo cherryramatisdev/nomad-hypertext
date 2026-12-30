@@ -1,0 +1,16 @@
+[package]
+name = "nomad-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Headless CLI for testing and recovering a nomad-hypertext workspace index"
+
+[[bin]]
+name = "nomad-cli"
+path = "src/main.rs"
+
+[lints]
+workspace = true
