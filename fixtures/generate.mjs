@@ -476,6 +476,15 @@ export async function buildFixtures() {
       oldContent: "visible\n// hidden",
       newContent: "visible",
       expected: diffParagraphs("visible\n// hidden", "visible"),
+      knownDivergence: {
+        improvement: "IMP-04",
+        description:
+          "Target segmentation never indexes // comments, so removing an old comment produces no diff.",
+        expectedTarget: {
+          deleted: [],
+          created: [],
+        },
+      },
     },
     {
       id: "diff-plain-to-comment",
@@ -490,6 +499,15 @@ export async function buildFixtures() {
       oldContent: "// note",
       newContent: "note",
       expected: diffParagraphs("// note", "note"),
+      knownDivergence: {
+        improvement: "IMP-04",
+        description:
+          "Target segmentation excludes the old // comment and indexes the new plain block, so nothing is deleted and \"note\" is created.",
+        expectedTarget: {
+          deleted: [],
+          created: ["note"],
+        },
+      },
     },
     {
       id: "diff-indented-comment",
@@ -515,6 +533,15 @@ export async function buildFixtures() {
       oldContent: "dup\nunique",
       newContent: "dup\ndup\nnew",
       expected: diffParagraphs("dup\nunique", "dup\ndup\nnew"),
+      knownDivergence: {
+        improvement: "IMP-04",
+        description:
+          "Target reconciliation keeps duplicate blocks distinct: LCS matches one \"dup\", deletes \"unique\", and creates the extra \"dup\" plus \"new\".",
+        expectedTarget: {
+          deleted: ["unique"],
+          created: ["dup", "new"],
+        },
+      },
     },
     {
       id: "diff-duplicates-remove-one",
@@ -522,6 +549,15 @@ export async function buildFixtures() {
       oldContent: "dup\ndup",
       newContent: "dup",
       expected: diffParagraphs("dup\ndup", "dup"),
+      knownDivergence: {
+        improvement: "IMP-04",
+        description:
+          "Target reconciliation gives duplicate blocks distinct identities, so removing one duplicate deletes one block.",
+        expectedTarget: {
+          deleted: ["dup"],
+          created: [],
+        },
+      },
     },
     {
       id: "diff-whitespace",
@@ -530,6 +566,15 @@ export async function buildFixtures() {
       oldContent: "  alpha  ",
       newContent: "alpha",
       expected: diffParagraphs("  alpha  ", "alpha"),
+      knownDivergence: {
+        improvement: "IMP-04",
+        description:
+          "Target segmentation compares canonical trimmed text, so whitespace-only differences are not a block change.",
+        expectedTarget: {
+          deleted: [],
+          created: [],
+        },
+      },
     },
     {
       id: "diff-trailing-blank-line",
@@ -537,6 +582,15 @@ export async function buildFixtures() {
       oldContent: "alpha\n",
       newContent: "alpha",
       expected: diffParagraphs("alpha\n", "alpha"),
+      knownDivergence: {
+        improvement: "IMP-04",
+        description:
+          "Target segmentation ignores empty/whitespace-only blocks, so a trailing blank line is not a block change.",
+        expectedTarget: {
+          deleted: [],
+          created: [],
+        },
+      },
     },
   ];
 
@@ -550,6 +604,19 @@ export async function buildFixtures() {
         "  hello [[one]] and [[two]]  ",
         FIXTURE_FILE_NAME,
       ),
+      knownDivergence: {
+        improvement: "IMP-14",
+        description:
+          "Target v1 stops extracting and storing tags; the trimmed block is still embedded and inserted, but without a tags field.",
+        expectedTarget: {
+          indexed: true,
+          embeddedText: "hello [[one]] and [[two]]",
+          insert: {
+            parent: FIXTURE_FILE_NAME,
+            content: "hello [[one]] and [[two]]",
+          },
+        },
+      },
     },
     {
       id: "process-grouped-block",
@@ -642,12 +709,12 @@ export async function buildFixtures() {
           "Target segmentation excludes comments in every path, so both paths yield the same non-comment blocks.",
         expectedTarget: {
           fullIndexEntries: [
-            { content: "visible", tags: [] },
-            { content: "first line\nsecond line", tags: [] },
+            { content: "visible" },
+            { content: "first line\nsecond line" },
           ],
           liveReconcileEntries: [
-            { content: "visible", tags: [] },
-            { content: "first line\nsecond line", tags: [] },
+            { content: "visible" },
+            { content: "first line\nsecond line" },
           ],
         },
       },
@@ -663,14 +730,14 @@ export async function buildFixtures() {
           "Target reconciliation keeps duplicate lines as distinct blocks and produces the same result on full and incremental paths.",
         expectedTarget: {
           fullIndexEntries: [
-            { content: "dup", tags: [] },
-            { content: "dup", tags: [] },
-            { content: "unique", tags: [] },
+            { content: "dup" },
+            { content: "dup" },
+            { content: "unique" },
           ],
           liveReconcileEntries: [
-            { content: "dup", tags: [] },
-            { content: "dup", tags: [] },
-            { content: "unique", tags: [] },
+            { content: "dup" },
+            { content: "dup" },
+            { content: "unique" },
           ],
         },
       },

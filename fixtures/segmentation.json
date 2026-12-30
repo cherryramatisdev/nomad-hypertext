@@ -140,6 +140,14 @@
           "// hidden"
         ],
         "created": []
+      },
+      "knownDivergence": {
+        "improvement": "IMP-04",
+        "description": "Target segmentation never indexes // comments, so removing an old comment produces no diff.",
+        "expectedTarget": {
+          "deleted": [],
+          "created": []
+        }
       }
     },
     {
@@ -166,6 +174,16 @@
         "created": [
           "note"
         ]
+      },
+      "knownDivergence": {
+        "improvement": "IMP-04",
+        "description": "Target segmentation excludes the old // comment and indexes the new plain block, so nothing is deleted and \"note\" is created.",
+        "expectedTarget": {
+          "deleted": [],
+          "created": [
+            "note"
+          ]
+        }
       }
     },
     {
@@ -200,6 +218,19 @@
         "created": [
           "new"
         ]
+      },
+      "knownDivergence": {
+        "improvement": "IMP-04",
+        "description": "Target reconciliation keeps duplicate blocks distinct: LCS matches one \"dup\", deletes \"unique\", and creates the extra \"dup\" plus \"new\".",
+        "expectedTarget": {
+          "deleted": [
+            "unique"
+          ],
+          "created": [
+            "dup",
+            "new"
+          ]
+        }
       }
     },
     {
@@ -210,6 +241,16 @@
       "expected": {
         "deleted": [],
         "created": []
+      },
+      "knownDivergence": {
+        "improvement": "IMP-04",
+        "description": "Target reconciliation gives duplicate blocks distinct identities, so removing one duplicate deletes one block.",
+        "expectedTarget": {
+          "deleted": [
+            "dup"
+          ],
+          "created": []
+        }
       }
     },
     {
@@ -224,6 +265,14 @@
         "created": [
           "alpha"
         ]
+      },
+      "knownDivergence": {
+        "improvement": "IMP-04",
+        "description": "Target segmentation compares canonical trimmed text, so whitespace-only differences are not a block change.",
+        "expectedTarget": {
+          "deleted": [],
+          "created": []
+        }
       }
     },
     {
@@ -236,6 +285,14 @@
           ""
         ],
         "created": []
+      },
+      "knownDivergence": {
+        "improvement": "IMP-04",
+        "description": "Target segmentation ignores empty/whitespace-only blocks, so a trailing blank line is not a block change.",
+        "expectedTarget": {
+          "deleted": [],
+          "created": []
+        }
       }
     }
   ],
@@ -255,6 +312,18 @@
             "one",
             "two"
           ]
+        }
+      },
+      "knownDivergence": {
+        "improvement": "IMP-14",
+        "description": "Target v1 stops extracting and storing tags; the trimmed block is still embedded and inserted, but without a tags field.",
+        "expectedTarget": {
+          "indexed": true,
+          "embeddedText": "hello [[one]] and [[two]]",
+          "insert": {
+            "parent": "/virtual/notes/fixture.md",
+            "content": "hello [[one]] and [[two]]"
+          }
         }
       }
     },
@@ -365,22 +434,18 @@
         "expectedTarget": {
           "fullIndexEntries": [
             {
-              "content": "visible",
-              "tags": []
+              "content": "visible"
             },
             {
-              "content": "first line\nsecond line",
-              "tags": []
+              "content": "first line\nsecond line"
             }
           ],
           "liveReconcileEntries": [
             {
-              "content": "visible",
-              "tags": []
+              "content": "visible"
             },
             {
-              "content": "first line\nsecond line",
-              "tags": []
+              "content": "first line\nsecond line"
             }
           ]
         }
@@ -431,30 +496,24 @@
         "expectedTarget": {
           "fullIndexEntries": [
             {
-              "content": "dup",
-              "tags": []
+              "content": "dup"
             },
             {
-              "content": "dup",
-              "tags": []
+              "content": "dup"
             },
             {
-              "content": "unique",
-              "tags": []
+              "content": "unique"
             }
           ],
           "liveReconcileEntries": [
             {
-              "content": "dup",
-              "tags": []
+              "content": "dup"
             },
             {
-              "content": "dup",
-              "tags": []
+              "content": "dup"
             },
             {
-              "content": "unique",
-              "tags": []
+              "content": "unique"
             }
           ]
         }
