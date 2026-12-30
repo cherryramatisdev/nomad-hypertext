@@ -35,7 +35,7 @@ cargo run --bin nomad-cli -- --version
 With `just` installed: `just check` runs fmt-check, clippy and offline-test.
 
 Cargo aliases in `.cargo/config.toml` mirror these: `cargo fmt-check`,
-`cargo lint`, `cargo test-offline`, `cargo bin -- --version`.
+`cargo lint`, `cargo test-offline`, `cargo bin --version`.
 
 ## Licenses
 
