@@ -1,0 +1,5 @@
+[alias]
+bin = ["run", "--bin", "nomad-cli", "--"]
+fmt-check = ["fmt", "--all", "--", "--check"]
+lint = ["clippy", "--workspace", "--all-targets", "--", "-D", "warnings"]
+test-offline = ["test", "--workspace", "--offline"]

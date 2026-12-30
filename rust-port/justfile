@@ -1,0 +1,32 @@
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+# Format the Rust workspace.
+fmt:
+    cargo fmt --all
+
+# Verify formatting without rewriting files.
+fmt-check:
+    cargo fmt --all -- --check
+
+# Lint all targets, denying warnings.
+clippy:
+    cargo clippy --workspace --all-targets -- -D warnings
+
+# Run the workspace test suite.
+test:
+    cargo test --workspace
+
+# Run tests with networking disabled (uses the checked-in Cargo.lock).
+offline-test:
+    cargo test --workspace --offline
+
+# Build all workspace binaries and libraries.
+build:
+    cargo build --workspace
+
+# Run the main checks expected before pushing.
+check: fmt-check clippy offline-test
+
+# Show available recipes.
+default:
+    just --list
