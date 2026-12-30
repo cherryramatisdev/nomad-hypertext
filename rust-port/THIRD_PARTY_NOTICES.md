@@ -9,7 +9,7 @@ pinned; this inventory is updated whenever a dependency or asset is added.
 
 | Component | Role | License | Source |
 | --- | --- | --- | --- |
-| `gte-small` model (thenlper/gte-small) | Embedding model (ONNX + tokenizer) in `resources/model/` | MIT | https://huggingface.co/thenlper/gte-small |
+| `gte-small` model (Xenova/gte-small) | Embedding model (ONNX + tokenizer) in `resources/model/` | MIT | https://huggingface.co/Xenova/gte-small |
 | ONNX Runtime | Inference runtime (via `ort` / `fastembed-rs`) | MIT | https://github.com/microsoft/onnxruntime |
 | `fastembed-rs` | Rust embedding wrapper | Apache-2.0 OR MIT | https://github.com/Anush008/fastembed-rs |
 
@@ -28,6 +28,7 @@ dependencies.
 | Component | License |
 | --- | --- |
 | Tauri 2 | Apache-2.0 OR MIT |
+| `tauri-plugin-dialog` | Apache-2.0 OR MIT |
 | Svelte | MIT |
 | CodeMirror 6 | MIT |
 

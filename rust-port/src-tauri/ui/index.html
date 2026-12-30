@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nomad Tauri Spike</title>
+    <style>
+      :root { color-scheme: light; font: 16px system-ui, sans-serif; }
+      body { margin: 3rem auto; max-width: 42rem; padding: 0 1.5rem; color: #242424; }
+      button { margin: 0 0.5rem 1rem 0; padding: 0.65rem 0.9rem; }
+      pre { min-height: 4rem; padding: 1rem; background: #f1f1f1; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <h1>Tauri 2 packaging spike</h1>
+    <p>Exercises a bundled local resource and the native folder picker.</p>
+    <button id="read">Read bundled resource</button>
+    <button id="folder">Open folder dialog</button>
+    <pre id="result">Ready</pre>
+    <script>
+      const invoke = window.__TAURI__.core.invoke;
+      const result = document.querySelector("#result");
+      document.querySelector("#read").addEventListener("click", async () => {
+        try {
+          result.textContent = await invoke("read_bundled_resource");
+        } catch (error) {
+          result.textContent = String(error);
+        }
+      });
+      document.querySelector("#folder").addEventListener("click", async () => {
+        try {
+          await invoke("choose_folder");
+          result.textContent = "Folder dialog opened; choose a folder or cancel.";
+        } catch (error) {
+          result.textContent = String(error);
+        }
+      });
+    </script>
+  </body>
+</html>
