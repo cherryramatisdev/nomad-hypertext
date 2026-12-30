@@ -176,7 +176,7 @@ Design points:
 | --- | --- | --- |
 | `schema_version` | `1` | On open; mismatch triggers migration or rebuild |
 | `chunker_version` | `1` | On open; mismatch triggers rebuild |
-| `embedding_space` | `gte-small/onnx/q8/<asset-checksum>` | On open; mismatch refuses reuse and triggers rebuild |
+| `embedding_space` | `gte-small/onnx/q8/18dec105109b6004369799ca4761fb8fb413c64172c02147bcfac186b5c5f6cb` | On open; mismatch refuses reuse and triggers rebuild |
 | `embedding_dim` | `384` | On open and on vector write |
 | `embedding_pooling` | `mean` | On open |
 | `embedding_normalize` | `true` | On open |
@@ -214,7 +214,7 @@ Line numbers are 0-based inclusive and refer to the file's `\n`-separated lines,
 
 ### Model assets
 
-- Bundle the same `Xenova/gte-small` ONNX graph currently executed by Transformers.js, plus `tokenizer.json`, `tokenizer_config.json`, `special_tokens_map.json` and `config.json`, under `resources/model/`. The parity spike chooses the artifact matching current output (Transformers.js v2 defaults to quantized `model_quantized.onnx`/`model_int8.onnx`; confirm empirically). Whichever file is chosen, its SHA-256 is part of `embedding_space`.
+- Bundle `Xenova/gte-small` at revision `5927d1727bb12db490052a1b33265ad78058de08`, specifically `onnx/model_quantized.onnx`, plus `tokenizer.json`, `tokenizer_config.json`, `special_tokens_map.json` and `config.json`, under `resources/model/`. The quantized artifact matches the legacy `Supabase/gte-small` pipeline; SHA-256 `18dec105109b6004369799ca4761fb8fb413c64172c02147bcfac186b5c5f6cb` is the `embedding_space` suffix. The S0.3 parity results are in [docs/spikes/s0.3.md](spikes/s0.3.md).
 - Model properties: BERT-style encoder, ~33M parameters, 384 dimensions, mean pooling, L2 normalization, no query/passage prefix, 512-token maximum. Assets are read-only resources inside the app bundle and verified against a manifest at startup. Missing or corrupt assets produce an explicit local error with a repair hint; the app never downloads a model.
 - Licenses: `gte-small`/`Xenova/gte-small` MIT; ONNX Runtime MIT; `fastembed-rs` Apache-2.0/MIT. Retain license notices in the bundle.
 
@@ -418,7 +418,7 @@ Payloads are small view models. Vectors, block tables, file bytes and model data
 
 ## 10. Shell and frontend
 
-- **Tauri 2** app, one window, macOS-first. System WKWebView renders the UI; bundle target is single-digit MBs excluding model assets (~33–65 MB depending on chosen ONNX artifact).
+- **Tauri 2** app, one window, macOS-first. System WKWebView renders the UI. The minimal macOS 26.6.2 arm64 release probe bundles to 11.0 MiB before model assets; remeasure the production shell and UI before setting a final size budget. The selected quantized ONNX model is 32.4 MiB.
 - **Svelte + Vite + Tailwind**: keep the existing Svelte components, styling approach and retro single-window layout. SvelteKit routing is dropped (no URLs, no navigation): the app has one shell with local view state. Whether to upgrade Svelte 4 → 5 is a mechanical decision at implementation time; do not mix it with the architecture rewrite unless it is cheap.
 - Only Tauri plugin needed initially is the dialog plugin for the folder picker (and optionally single-instance). No fs/http/sql/shell plugins in the frontend. All privileged operations go through core commands.
 - The frontend never computes embeddings, segmentation, search filtering, scoring or sorting. It displays returned view models and sends commands.
