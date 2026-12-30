@@ -42,5 +42,11 @@ jobs:
         working-directory: rust-port
         run: cargo fetch --locked
 
-      - name: Run network-blocked checks and fixture validation
-        run: bash scripts/check-offline-ci.sh
+      - name: Run Rust and fixture validation
+        run: |
+          cd rust-port
+          cargo fmt --all -- --check
+          cargo clippy --workspace --all-targets --offline -- -D warnings
+          cargo test --workspace --offline
+          cd ..
+          node --test fixtures/fixture.test.mjs

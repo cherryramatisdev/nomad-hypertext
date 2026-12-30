@@ -39,23 +39,21 @@ Cargo aliases in `.cargo/config.toml` mirror these: `cargo fmt-check`,
 
 ## Offline CI
 
-`.github/workflows/offline-rust.yml` runs the Rust format, Clippy and test
-checks plus the legacy fixture schema suite on macOS. The workflow first runs
-`cargo fetch --locked` to populate the Cargo source cache, then
-`scripts/check-offline-ci.sh` runs every check inside a macOS sandbox that
-denies network access. Its canary attempts a direct connection to `1.1.1.1:443`
-and requires the sandbox's `EPERM` denial before running tests. Cargo lint and
-test commands also use `--offline`, so a missing cached dependency fails rather
-than downloading during validation.
+`.github/workflows/offline-rust.yml` runs Rust formatting, Clippy and workspace
+tests plus the legacy fixture suite on macOS. It runs `cargo fetch --locked`
+before validation to populate the Cargo source cache. Clippy and tests use
+`--offline`, so missing locked dependencies fail rather than being downloaded
+during those checks. This makes dependency resolution deterministic; it does
+not sandbox arbitrary network access from test code.
 
 The workflow caches `~/.cargo/registry` and `~/.cargo/git` using the runner OS
 and `rust-port/Cargo.lock` hash. On a cold cache, the locked fetch step downloads
-the exact sources before the network-denied checks; subsequent runs restore that
+the exact sources before offline Rust validation; subsequent runs restore that
 cache. Keep `Cargo.lock` checked in and update it with intentional dependency
 changes. Vendor dependencies only if clean-runner network bootstrap becomes
 unavailable or the release policy requires fully checked-in sources; the current
-cache-plus-lockfile flow keeps the repository smaller while making the offline
-test phase reproducible.
+cache-plus-lockfile flow keeps the repository smaller while making the Rust
+validation phase reproducible.
 
 ## Licenses
 
