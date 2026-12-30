@@ -37,6 +37,26 @@ With `just` installed: `just check` runs fmt-check, clippy and offline-test.
 Cargo aliases in `.cargo/config.toml` mirror these: `cargo fmt-check`,
 `cargo lint`, `cargo test-offline`, `cargo bin --version`.
 
+## Offline CI
+
+`.github/workflows/offline-rust.yml` runs the Rust format, Clippy and test
+checks plus the legacy fixture schema suite on macOS. The workflow first runs
+`cargo fetch --locked` to populate the Cargo source cache, then
+`scripts/check-offline-ci.sh` runs every check inside a macOS sandbox that
+denies network access. Its canary attempts a direct connection to `1.1.1.1:443`
+and requires the sandbox's `EPERM` denial before running tests. Cargo lint and
+test commands also use `--offline`, so a missing cached dependency fails rather
+than downloading during validation.
+
+The workflow caches `~/.cargo/registry` and `~/.cargo/git` using the runner OS
+and `rust-port/Cargo.lock` hash. On a cold cache, the locked fetch step downloads
+the exact sources before the network-denied checks; subsequent runs restore that
+cache. Keep `Cargo.lock` checked in and update it with intentional dependency
+changes. Vendor dependencies only if clean-runner network bootstrap becomes
+unavailable or the release policy requires fully checked-in sources; the current
+cache-plus-lockfile flow keeps the repository smaller while making the offline
+test phase reproducible.
+
 ## Licenses
 
 See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). Shipped licenses live
