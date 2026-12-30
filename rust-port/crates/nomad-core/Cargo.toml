@@ -1,0 +1,16 @@
+[package]
+name = "nomad-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Shell-agnostic core for nomad-hypertext (storage, indexing, embeddings, retrieval, service)"
+
+[lib]
+name = "nomad_core"
+path = "src/lib.rs"
+
+[lints]
+workspace = true
