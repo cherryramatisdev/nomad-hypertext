@@ -1,0 +1,464 @@
+{
+  "schemaVersion": 1,
+  "generator": "fixtures/generate.mjs",
+  "legacySources": {
+    "splitText": "src/lib/splitFunction.js (splitText)",
+    "diffParagraphs": "src/lib/index.js (diffParagraphs)",
+    "processSegment": "appDB.cjs (processSegment)"
+  },
+  "constants": {
+    "splitDelim": "\n",
+    "groupDelim": "~"
+  },
+  "splitText": [
+    {
+      "id": "split-lines",
+      "description": "Each non-empty line is its own raw segment.",
+      "input": "alpha\nbeta\ngamma",
+      "expected": [
+        "alpha",
+        "beta",
+        "gamma"
+      ]
+    },
+    {
+      "id": "split-empty-lines",
+      "description": "Empty and whitespace-only lines are preserved by splitText; processSegment skips them later.",
+      "input": "alpha\n\n   \nbeta\n",
+      "expected": [
+        "alpha",
+        "",
+        "   ",
+        "beta",
+        ""
+      ]
+    },
+    {
+      "id": "split-closed-group",
+      "description": "A closed ~ group emits the opening marker, one joined block, then the closing marker.",
+      "input": "before\n~\ngrouped one\ngrouped two\n~\nafter",
+      "expected": [
+        "before",
+        "~",
+        "grouped one\ngrouped two",
+        "~",
+        "after"
+      ]
+    },
+    {
+      "id": "split-unclosed-group",
+      "description": "An unclosed ~ group flushes buffered lines as separate segments after the marker.",
+      "input": "before\n~\ngrouped one\ngrouped two",
+      "expected": [
+        "before",
+        "~",
+        "grouped one",
+        "grouped two"
+      ]
+    },
+    {
+      "id": "split-duplicates",
+      "description": "splitText keeps duplicate lines; diffParagraphs deduplicates later.",
+      "input": "same\nsame\nother\nsame",
+      "expected": [
+        "same",
+        "same",
+        "other",
+        "same"
+      ]
+    },
+    {
+      "id": "split-whitespace",
+      "description": "splitText keeps surrounding whitespace and does not trim segments.",
+      "input": "  padded  \n\t tabbed \t",
+      "expected": [
+        "  padded  ",
+        "\t tabbed \t"
+      ]
+    },
+    {
+      "id": "split-whitespace-tilde",
+      "description": "A marker line is recognized when its trimmed value equals ~.",
+      "input": "alpha\n  ~  \ninside\n\t~\t\nbeta",
+      "expected": [
+        "alpha",
+        "  ~  ",
+        "inside",
+        "\t~\t",
+        "beta"
+      ]
+    },
+    {
+      "id": "split-over-512-token-group",
+      "description": "A closed group longer than 512 tokens is still emitted as one joined block (model truncation is preserved in v1).",
+      "input": "~\ntoken0\ntoken1\ntoken2\ntoken3\ntoken4\ntoken5\ntoken6\ntoken7\ntoken8\ntoken9\ntoken10\ntoken11\ntoken12\ntoken13\ntoken14\ntoken15\ntoken16\ntoken17\ntoken18\ntoken19\ntoken20\ntoken21\ntoken22\ntoken23\ntoken24\ntoken25\ntoken26\ntoken27\ntoken28\ntoken29\ntoken30\ntoken31\ntoken32\ntoken33\ntoken34\ntoken35\ntoken36\ntoken37\ntoken38\ntoken39\ntoken40\ntoken41\ntoken42\ntoken43\ntoken44\ntoken45\ntoken46\ntoken47\ntoken48\ntoken49\ntoken50\ntoken51\ntoken52\ntoken53\ntoken54\ntoken55\ntoken56\ntoken57\ntoken58\ntoken59\ntoken60\ntoken61\ntoken62\ntoken63\ntoken64\ntoken65\ntoken66\ntoken67\ntoken68\ntoken69\ntoken70\ntoken71\ntoken72\ntoken73\ntoken74\ntoken75\ntoken76\ntoken77\ntoken78\ntoken79\ntoken80\ntoken81\ntoken82\ntoken83\ntoken84\ntoken85\ntoken86\ntoken87\ntoken88\ntoken89\ntoken90\ntoken91\ntoken92\ntoken93\ntoken94\ntoken95\ntoken96\ntoken97\ntoken98\ntoken99\ntoken100\ntoken101\ntoken102\ntoken103\ntoken104\ntoken105\ntoken106\ntoken107\ntoken108\ntoken109\ntoken110\ntoken111\ntoken112\ntoken113\ntoken114\ntoken115\ntoken116\ntoken117\ntoken118\ntoken119\ntoken120\ntoken121\ntoken122\ntoken123\ntoken124\ntoken125\ntoken126\ntoken127\ntoken128\ntoken129\ntoken130\ntoken131\ntoken132\ntoken133\ntoken134\ntoken135\ntoken136\ntoken137\ntoken138\ntoken139\ntoken140\ntoken141\ntoken142\ntoken143\ntoken144\ntoken145\ntoken146\ntoken147\ntoken148\ntoken149\ntoken150\ntoken151\ntoken152\ntoken153\ntoken154\ntoken155\ntoken156\ntoken157\ntoken158\ntoken159\ntoken160\ntoken161\ntoken162\ntoken163\ntoken164\ntoken165\ntoken166\ntoken167\ntoken168\ntoken169\ntoken170\ntoken171\ntoken172\ntoken173\ntoken174\ntoken175\ntoken176\ntoken177\ntoken178\ntoken179\ntoken180\ntoken181\ntoken182\ntoken183\ntoken184\ntoken185\ntoken186\ntoken187\ntoken188\ntoken189\ntoken190\ntoken191\ntoken192\ntoken193\ntoken194\ntoken195\ntoken196\ntoken197\ntoken198\ntoken199\ntoken200\ntoken201\ntoken202\ntoken203\ntoken204\ntoken205\ntoken206\ntoken207\ntoken208\ntoken209\ntoken210\ntoken211\ntoken212\ntoken213\ntoken214\ntoken215\ntoken216\ntoken217\ntoken218\ntoken219\ntoken220\ntoken221\ntoken222\ntoken223\ntoken224\ntoken225\ntoken226\ntoken227\ntoken228\ntoken229\ntoken230\ntoken231\ntoken232\ntoken233\ntoken234\ntoken235\ntoken236\ntoken237\ntoken238\ntoken239\ntoken240\ntoken241\ntoken242\ntoken243\ntoken244\ntoken245\ntoken246\ntoken247\ntoken248\ntoken249\ntoken250\ntoken251\ntoken252\ntoken253\ntoken254\ntoken255\ntoken256\ntoken257\ntoken258\ntoken259\ntoken260\ntoken261\ntoken262\ntoken263\ntoken264\ntoken265\ntoken266\ntoken267\ntoken268\ntoken269\ntoken270\ntoken271\ntoken272\ntoken273\ntoken274\ntoken275\ntoken276\ntoken277\ntoken278\ntoken279\ntoken280\ntoken281\ntoken282\ntoken283\ntoken284\ntoken285\ntoken286\ntoken287\ntoken288\ntoken289\ntoken290\ntoken291\ntoken292\ntoken293\ntoken294\ntoken295\ntoken296\ntoken297\ntoken298\ntoken299\ntoken300\ntoken301\ntoken302\ntoken303\ntoken304\ntoken305\ntoken306\ntoken307\ntoken308\ntoken309\ntoken310\ntoken311\ntoken312\ntoken313\ntoken314\ntoken315\ntoken316\ntoken317\ntoken318\ntoken319\ntoken320\ntoken321\ntoken322\ntoken323\ntoken324\ntoken325\ntoken326\ntoken327\ntoken328\ntoken329\ntoken330\ntoken331\ntoken332\ntoken333\ntoken334\ntoken335\ntoken336\ntoken337\ntoken338\ntoken339\ntoken340\ntoken341\ntoken342\ntoken343\ntoken344\ntoken345\ntoken346\ntoken347\ntoken348\ntoken349\ntoken350\ntoken351\ntoken352\ntoken353\ntoken354\ntoken355\ntoken356\ntoken357\ntoken358\ntoken359\ntoken360\ntoken361\ntoken362\ntoken363\ntoken364\ntoken365\ntoken366\ntoken367\ntoken368\ntoken369\ntoken370\ntoken371\ntoken372\ntoken373\ntoken374\ntoken375\ntoken376\ntoken377\ntoken378\ntoken379\ntoken380\ntoken381\ntoken382\ntoken383\ntoken384\ntoken385\ntoken386\ntoken387\ntoken388\ntoken389\ntoken390\ntoken391\ntoken392\ntoken393\ntoken394\ntoken395\ntoken396\ntoken397\ntoken398\ntoken399\ntoken400\ntoken401\ntoken402\ntoken403\ntoken404\ntoken405\ntoken406\ntoken407\ntoken408\ntoken409\ntoken410\ntoken411\ntoken412\ntoken413\ntoken414\ntoken415\ntoken416\ntoken417\ntoken418\ntoken419\ntoken420\ntoken421\ntoken422\ntoken423\ntoken424\ntoken425\ntoken426\ntoken427\ntoken428\ntoken429\ntoken430\ntoken431\ntoken432\ntoken433\ntoken434\ntoken435\ntoken436\ntoken437\ntoken438\ntoken439\ntoken440\ntoken441\ntoken442\ntoken443\ntoken444\ntoken445\ntoken446\ntoken447\ntoken448\ntoken449\ntoken450\ntoken451\ntoken452\ntoken453\ntoken454\ntoken455\ntoken456\ntoken457\ntoken458\ntoken459\ntoken460\ntoken461\ntoken462\ntoken463\ntoken464\ntoken465\ntoken466\ntoken467\ntoken468\ntoken469\ntoken470\ntoken471\ntoken472\ntoken473\ntoken474\ntoken475\ntoken476\ntoken477\ntoken478\ntoken479\ntoken480\ntoken481\ntoken482\ntoken483\ntoken484\ntoken485\ntoken486\ntoken487\ntoken488\ntoken489\ntoken490\ntoken491\ntoken492\ntoken493\ntoken494\ntoken495\ntoken496\ntoken497\ntoken498\ntoken499\ntoken500\ntoken501\ntoken502\ntoken503\ntoken504\ntoken505\ntoken506\ntoken507\ntoken508\ntoken509\ntoken510\ntoken511\ntoken512\ntoken513\ntoken514\ntoken515\ntoken516\ntoken517\ntoken518\ntoken519\ntoken520\ntoken521\ntoken522\ntoken523\ntoken524\ntoken525\ntoken526\ntoken527\ntoken528\ntoken529\ntoken530\ntoken531\ntoken532\ntoken533\ntoken534\ntoken535\ntoken536\ntoken537\ntoken538\ntoken539\ntoken540\ntoken541\ntoken542\ntoken543\ntoken544\ntoken545\ntoken546\ntoken547\ntoken548\ntoken549\ntoken550\ntoken551\ntoken552\ntoken553\ntoken554\ntoken555\ntoken556\ntoken557\ntoken558\ntoken559\ntoken560\ntoken561\ntoken562\ntoken563\ntoken564\ntoken565\ntoken566\ntoken567\ntoken568\ntoken569\ntoken570\ntoken571\ntoken572\ntoken573\ntoken574\ntoken575\ntoken576\ntoken577\ntoken578\ntoken579\ntoken580\ntoken581\ntoken582\ntoken583\ntoken584\ntoken585\ntoken586\ntoken587\ntoken588\ntoken589\ntoken590\ntoken591\ntoken592\ntoken593\ntoken594\ntoken595\ntoken596\ntoken597\ntoken598\ntoken599\n~",
+      "expected": [
+        "~",
+        "token0\ntoken1\ntoken2\ntoken3\ntoken4\ntoken5\ntoken6\ntoken7\ntoken8\ntoken9\ntoken10\ntoken11\ntoken12\ntoken13\ntoken14\ntoken15\ntoken16\ntoken17\ntoken18\ntoken19\ntoken20\ntoken21\ntoken22\ntoken23\ntoken24\ntoken25\ntoken26\ntoken27\ntoken28\ntoken29\ntoken30\ntoken31\ntoken32\ntoken33\ntoken34\ntoken35\ntoken36\ntoken37\ntoken38\ntoken39\ntoken40\ntoken41\ntoken42\ntoken43\ntoken44\ntoken45\ntoken46\ntoken47\ntoken48\ntoken49\ntoken50\ntoken51\ntoken52\ntoken53\ntoken54\ntoken55\ntoken56\ntoken57\ntoken58\ntoken59\ntoken60\ntoken61\ntoken62\ntoken63\ntoken64\ntoken65\ntoken66\ntoken67\ntoken68\ntoken69\ntoken70\ntoken71\ntoken72\ntoken73\ntoken74\ntoken75\ntoken76\ntoken77\ntoken78\ntoken79\ntoken80\ntoken81\ntoken82\ntoken83\ntoken84\ntoken85\ntoken86\ntoken87\ntoken88\ntoken89\ntoken90\ntoken91\ntoken92\ntoken93\ntoken94\ntoken95\ntoken96\ntoken97\ntoken98\ntoken99\ntoken100\ntoken101\ntoken102\ntoken103\ntoken104\ntoken105\ntoken106\ntoken107\ntoken108\ntoken109\ntoken110\ntoken111\ntoken112\ntoken113\ntoken114\ntoken115\ntoken116\ntoken117\ntoken118\ntoken119\ntoken120\ntoken121\ntoken122\ntoken123\ntoken124\ntoken125\ntoken126\ntoken127\ntoken128\ntoken129\ntoken130\ntoken131\ntoken132\ntoken133\ntoken134\ntoken135\ntoken136\ntoken137\ntoken138\ntoken139\ntoken140\ntoken141\ntoken142\ntoken143\ntoken144\ntoken145\ntoken146\ntoken147\ntoken148\ntoken149\ntoken150\ntoken151\ntoken152\ntoken153\ntoken154\ntoken155\ntoken156\ntoken157\ntoken158\ntoken159\ntoken160\ntoken161\ntoken162\ntoken163\ntoken164\ntoken165\ntoken166\ntoken167\ntoken168\ntoken169\ntoken170\ntoken171\ntoken172\ntoken173\ntoken174\ntoken175\ntoken176\ntoken177\ntoken178\ntoken179\ntoken180\ntoken181\ntoken182\ntoken183\ntoken184\ntoken185\ntoken186\ntoken187\ntoken188\ntoken189\ntoken190\ntoken191\ntoken192\ntoken193\ntoken194\ntoken195\ntoken196\ntoken197\ntoken198\ntoken199\ntoken200\ntoken201\ntoken202\ntoken203\ntoken204\ntoken205\ntoken206\ntoken207\ntoken208\ntoken209\ntoken210\ntoken211\ntoken212\ntoken213\ntoken214\ntoken215\ntoken216\ntoken217\ntoken218\ntoken219\ntoken220\ntoken221\ntoken222\ntoken223\ntoken224\ntoken225\ntoken226\ntoken227\ntoken228\ntoken229\ntoken230\ntoken231\ntoken232\ntoken233\ntoken234\ntoken235\ntoken236\ntoken237\ntoken238\ntoken239\ntoken240\ntoken241\ntoken242\ntoken243\ntoken244\ntoken245\ntoken246\ntoken247\ntoken248\ntoken249\ntoken250\ntoken251\ntoken252\ntoken253\ntoken254\ntoken255\ntoken256\ntoken257\ntoken258\ntoken259\ntoken260\ntoken261\ntoken262\ntoken263\ntoken264\ntoken265\ntoken266\ntoken267\ntoken268\ntoken269\ntoken270\ntoken271\ntoken272\ntoken273\ntoken274\ntoken275\ntoken276\ntoken277\ntoken278\ntoken279\ntoken280\ntoken281\ntoken282\ntoken283\ntoken284\ntoken285\ntoken286\ntoken287\ntoken288\ntoken289\ntoken290\ntoken291\ntoken292\ntoken293\ntoken294\ntoken295\ntoken296\ntoken297\ntoken298\ntoken299\ntoken300\ntoken301\ntoken302\ntoken303\ntoken304\ntoken305\ntoken306\ntoken307\ntoken308\ntoken309\ntoken310\ntoken311\ntoken312\ntoken313\ntoken314\ntoken315\ntoken316\ntoken317\ntoken318\ntoken319\ntoken320\ntoken321\ntoken322\ntoken323\ntoken324\ntoken325\ntoken326\ntoken327\ntoken328\ntoken329\ntoken330\ntoken331\ntoken332\ntoken333\ntoken334\ntoken335\ntoken336\ntoken337\ntoken338\ntoken339\ntoken340\ntoken341\ntoken342\ntoken343\ntoken344\ntoken345\ntoken346\ntoken347\ntoken348\ntoken349\ntoken350\ntoken351\ntoken352\ntoken353\ntoken354\ntoken355\ntoken356\ntoken357\ntoken358\ntoken359\ntoken360\ntoken361\ntoken362\ntoken363\ntoken364\ntoken365\ntoken366\ntoken367\ntoken368\ntoken369\ntoken370\ntoken371\ntoken372\ntoken373\ntoken374\ntoken375\ntoken376\ntoken377\ntoken378\ntoken379\ntoken380\ntoken381\ntoken382\ntoken383\ntoken384\ntoken385\ntoken386\ntoken387\ntoken388\ntoken389\ntoken390\ntoken391\ntoken392\ntoken393\ntoken394\ntoken395\ntoken396\ntoken397\ntoken398\ntoken399\ntoken400\ntoken401\ntoken402\ntoken403\ntoken404\ntoken405\ntoken406\ntoken407\ntoken408\ntoken409\ntoken410\ntoken411\ntoken412\ntoken413\ntoken414\ntoken415\ntoken416\ntoken417\ntoken418\ntoken419\ntoken420\ntoken421\ntoken422\ntoken423\ntoken424\ntoken425\ntoken426\ntoken427\ntoken428\ntoken429\ntoken430\ntoken431\ntoken432\ntoken433\ntoken434\ntoken435\ntoken436\ntoken437\ntoken438\ntoken439\ntoken440\ntoken441\ntoken442\ntoken443\ntoken444\ntoken445\ntoken446\ntoken447\ntoken448\ntoken449\ntoken450\ntoken451\ntoken452\ntoken453\ntoken454\ntoken455\ntoken456\ntoken457\ntoken458\ntoken459\ntoken460\ntoken461\ntoken462\ntoken463\ntoken464\ntoken465\ntoken466\ntoken467\ntoken468\ntoken469\ntoken470\ntoken471\ntoken472\ntoken473\ntoken474\ntoken475\ntoken476\ntoken477\ntoken478\ntoken479\ntoken480\ntoken481\ntoken482\ntoken483\ntoken484\ntoken485\ntoken486\ntoken487\ntoken488\ntoken489\ntoken490\ntoken491\ntoken492\ntoken493\ntoken494\ntoken495\ntoken496\ntoken497\ntoken498\ntoken499\ntoken500\ntoken501\ntoken502\ntoken503\ntoken504\ntoken505\ntoken506\ntoken507\ntoken508\ntoken509\ntoken510\ntoken511\ntoken512\ntoken513\ntoken514\ntoken515\ntoken516\ntoken517\ntoken518\ntoken519\ntoken520\ntoken521\ntoken522\ntoken523\ntoken524\ntoken525\ntoken526\ntoken527\ntoken528\ntoken529\ntoken530\ntoken531\ntoken532\ntoken533\ntoken534\ntoken535\ntoken536\ntoken537\ntoken538\ntoken539\ntoken540\ntoken541\ntoken542\ntoken543\ntoken544\ntoken545\ntoken546\ntoken547\ntoken548\ntoken549\ntoken550\ntoken551\ntoken552\ntoken553\ntoken554\ntoken555\ntoken556\ntoken557\ntoken558\ntoken559\ntoken560\ntoken561\ntoken562\ntoken563\ntoken564\ntoken565\ntoken566\ntoken567\ntoken568\ntoken569\ntoken570\ntoken571\ntoken572\ntoken573\ntoken574\ntoken575\ntoken576\ntoken577\ntoken578\ntoken579\ntoken580\ntoken581\ntoken582\ntoken583\ntoken584\ntoken585\ntoken586\ntoken587\ntoken588\ntoken589\ntoken590\ntoken591\ntoken592\ntoken593\ntoken594\ntoken595\ntoken596\ntoken597\ntoken598\ntoken599",
+        "~"
+      ]
+    },
+    {
+      "id": "split-null-input",
+      "description": "splitText treats null as an empty list.",
+      "input": null,
+      "expected": []
+    }
+  ],
+  "diffParagraphs": [
+    {
+      "id": "diff-lines",
+      "description": "Basic add/delete of lines using set membership on raw segments.",
+      "oldContent": "alpha\nbeta",
+      "newContent": "beta\ngamma",
+      "expected": {
+        "deleted": [
+          "alpha"
+        ],
+        "created": [
+          "gamma"
+        ]
+      }
+    },
+    {
+      "id": "diff-comment-add",
+      "description": "Adding a leading // block is ignored by the live diff.",
+      "oldContent": "visible",
+      "newContent": "visible\n// hidden",
+      "expected": {
+        "deleted": [],
+        "created": []
+      }
+    },
+    {
+      "id": "diff-comment-remove",
+      "description": "Removing a leading // block reports the old comment as deleted because the old side is not filtered.",
+      "oldContent": "visible\n// hidden",
+      "newContent": "visible",
+      "expected": {
+        "deleted": [
+          "// hidden"
+        ],
+        "created": []
+      }
+    },
+    {
+      "id": "diff-plain-to-comment",
+      "description": "Turning a plain block into a comment deletes the plain version and creates nothing.",
+      "oldContent": "note",
+      "newContent": "// note",
+      "expected": {
+        "deleted": [
+          "note"
+        ],
+        "created": []
+      }
+    },
+    {
+      "id": "diff-comment-to-plain",
+      "description": "Turning a comment into a plain block deletes the old comment and creates the plain text.",
+      "oldContent": "// note",
+      "newContent": "note",
+      "expected": {
+        "deleted": [
+          "// note"
+        ],
+        "created": [
+          "note"
+        ]
+      }
+    },
+    {
+      "id": "diff-indented-comment",
+      "description": "Comment filtering checks startsWith('//') before trimming, so an indented new comment is created.",
+      "oldContent": "visible",
+      "newContent": "visible\n  // indented comment",
+      "expected": {
+        "deleted": [],
+        "created": [
+          "// indented comment"
+        ]
+      },
+      "knownDivergence": {
+        "improvement": "IMP-04",
+        "description": "Target segmentation checks trimmed text for // in every path, so indented comments are excluded too.",
+        "expectedTarget": {
+          "deleted": [],
+          "created": []
+        }
+      }
+    },
+    {
+      "id": "diff-duplicates",
+      "description": "Old and new blocks are deduplicated as sets, so duplicate lines collapse to one diff entry.",
+      "oldContent": "dup\nunique",
+      "newContent": "dup\ndup\nnew",
+      "expected": {
+        "deleted": [
+          "unique"
+        ],
+        "created": [
+          "new"
+        ]
+      }
+    },
+    {
+      "id": "diff-duplicates-remove-one",
+      "description": "Removing one of two identical lines produces no diff.",
+      "oldContent": "dup\ndup",
+      "newContent": "dup",
+      "expected": {
+        "deleted": [],
+        "created": []
+      }
+    },
+    {
+      "id": "diff-whitespace",
+      "description": "Whitespace-only differences compare raw segments, then trim the emitted deleted/created values.",
+      "oldContent": "  alpha  ",
+      "newContent": "alpha",
+      "expected": {
+        "deleted": [
+          "alpha"
+        ],
+        "created": [
+          "alpha"
+        ]
+      }
+    },
+    {
+      "id": "diff-trailing-blank-line",
+      "description": "Removing a trailing blank line reports an empty deleted segment.",
+      "oldContent": "alpha\n",
+      "newContent": "alpha",
+      "expected": {
+        "deleted": [
+          ""
+        ],
+        "created": []
+      }
+    }
+  ],
+  "processSegment": [
+    {
+      "id": "process-trims-and-extracts-tags",
+      "description": "processSegment trims its input and extracts [[...]] tags before embedding/insert.",
+      "segment": "  hello [[one]] and [[two]]  ",
+      "fileName": "/virtual/notes/fixture.md",
+      "expected": {
+        "indexed": true,
+        "embeddedText": "hello [[one]] and [[two]]",
+        "insert": {
+          "parent": "/virtual/notes/fixture.md",
+          "content": "hello [[one]] and [[two]]",
+          "tags": [
+            "one",
+            "two"
+          ]
+        }
+      }
+    },
+    {
+      "id": "process-grouped-block",
+      "description": "A joined group block is trimmed as one segment.",
+      "segment": "  grouped one\ngrouped two  ",
+      "fileName": "/virtual/notes/fixture.md",
+      "expected": {
+        "indexed": true,
+        "embeddedText": "grouped one\ngrouped two",
+        "insert": {
+          "parent": "/virtual/notes/fixture.md",
+          "content": "grouped one\ngrouped two",
+          "tags": []
+        }
+      }
+    },
+    {
+      "id": "process-skips-empty",
+      "description": "Whitespace-only segments are skipped before embedding.",
+      "segment": "   ",
+      "fileName": "/virtual/notes/fixture.md",
+      "expected": {
+        "indexed": false,
+        "embeddedText": null,
+        "insert": null
+      }
+    },
+    {
+      "id": "process-skips-group-delim",
+      "description": "A trimmed ~ delimiter is skipped before embedding.",
+      "segment": "  ~  ",
+      "fileName": "/virtual/notes/fixture.md",
+      "expected": {
+        "indexed": false,
+        "embeddedText": null,
+        "insert": null
+      }
+    },
+    {
+      "id": "process-indexes-comment-legacy",
+      "description": "Legacy processSegment does not exclude // comments, so full indexing inserts them (IMP-04 divergence).",
+      "segment": "// hidden comment",
+      "fileName": "/virtual/notes/fixture.md",
+      "expected": {
+        "indexed": true,
+        "embeddedText": "// hidden comment",
+        "insert": {
+          "parent": "/virtual/notes/fixture.md",
+          "content": "// hidden comment",
+          "tags": []
+        }
+      },
+      "knownDivergence": {
+        "improvement": "IMP-04",
+        "description": "Target segmentation excludes blocks whose trimmed text starts with // in every path.",
+        "expectedTarget": {
+          "indexed": false,
+          "embeddedText": null,
+          "insert": null
+        }
+      }
+    }
+  ],
+  "indexPaths": [
+    {
+      "id": "index-comments-full-vs-live",
+      "description": "Full indexing indexes // comments while the live diff excludes new comment blocks.",
+      "content": "visible\n// hidden\n\n~\nfirst line\nsecond line\n~",
+      "expectedLegacy": {
+        "fullIndexEntries": [
+          {
+            "content": "visible",
+            "tags": []
+          },
+          {
+            "content": "// hidden",
+            "tags": []
+          },
+          {
+            "content": "first line\nsecond line",
+            "tags": []
+          }
+        ],
+        "liveDiff": {
+          "deleted": [],
+          "created": [
+            "visible",
+            "~",
+            "first line\nsecond line"
+          ]
+        },
+        "liveReconcileEntries": [
+          {
+            "content": "visible",
+            "tags": []
+          },
+          {
+            "content": "first line\nsecond line",
+            "tags": []
+          }
+        ]
+      },
+      "knownDivergence": {
+        "improvement": "IMP-04",
+        "description": "Target segmentation excludes comments in every path, so both paths yield the same non-comment blocks.",
+        "expectedTarget": {
+          "fullIndexEntries": [
+            {
+              "content": "visible",
+              "tags": []
+            },
+            {
+              "content": "first line\nsecond line",
+              "tags": []
+            }
+          ],
+          "liveReconcileEntries": [
+            {
+              "content": "visible",
+              "tags": []
+            },
+            {
+              "content": "first line\nsecond line",
+              "tags": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "index-duplicates-full-vs-live",
+      "description": "Full indexing inserts duplicate blocks twice; the live diff collapses duplicates to one created block.",
+      "content": "dup\ndup\nunique",
+      "expectedLegacy": {
+        "fullIndexEntries": [
+          {
+            "content": "dup",
+            "tags": []
+          },
+          {
+            "content": "dup",
+            "tags": []
+          },
+          {
+            "content": "unique",
+            "tags": []
+          }
+        ],
+        "liveDiff": {
+          "deleted": [
+            ""
+          ],
+          "created": [
+            "dup",
+            "unique"
+          ]
+        },
+        "liveReconcileEntries": [
+          {
+            "content": "dup",
+            "tags": []
+          },
+          {
+            "content": "unique",
+            "tags": []
+          }
+        ]
+      },
+      "knownDivergence": {
+        "improvement": "IMP-04",
+        "description": "Target reconciliation keeps duplicate lines as distinct blocks and produces the same result on full and incremental paths.",
+        "expectedTarget": {
+          "fullIndexEntries": [
+            {
+              "content": "dup",
+              "tags": []
+            },
+            {
+              "content": "dup",
+              "tags": []
+            },
+            {
+              "content": "unique",
+              "tags": []
+            }
+          ],
+          "liveReconcileEntries": [
+            {
+              "content": "dup",
+              "tags": []
+            },
+            {
+              "content": "dup",
+              "tags": []
+            },
+            {
+              "content": "unique",
+              "tags": []
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
