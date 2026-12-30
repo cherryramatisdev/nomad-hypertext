@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { splitText } from "../src/lib/splitFunction.js";
+import { canonicalBlocks } from "./canonical-blocks.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -318,14 +318,7 @@ function loadCorpusBlocks(corpusRoot, noteRelativePath, where) {
   if (!fs.existsSync(fullPath)) fail(where, `corpus note does not exist: ${noteRelativePath}`);
 
   const content = fs.readFileSync(fullPath, "utf8");
-  return splitText(content)
-    .map((segment) => segment.trim())
-    .filter(
-      (segment) =>
-        segment.length > 0 &&
-        segment !== "~" &&
-        !segment.startsWith("//"),
-    );
+  return canonicalBlocks(content);
 }
 
 export function validateQueriesFixture(

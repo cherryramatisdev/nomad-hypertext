@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { buildFixtures } from "./generate.mjs";
 import {
   FIXTURE_FILES,
   readFixture,
@@ -15,11 +15,25 @@ import {
 } from "./validate.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(HERE, "..");
+const LEGACY_SOURCE_FILES = [
+  "src/lib/splitFunction.js",
+  "src/lib/index.js",
+  "appDB.cjs",
+  "main.cjs",
+];
+
+function findMissingLegacySourceFiles() {
+  return LEGACY_SOURCE_FILES.filter(
+    (relativePath) => !fs.existsSync(path.join(REPO_ROOT, relativePath)),
+  );
+}
 
 const REQUIRED_SPLIT_CASES = [
   "split-lines",
   "split-empty-lines",
   "split-closed-group",
+  "split-whitespace-tilde",
   "split-unclosed-group",
   "split-duplicates",
   "split-whitespace",
@@ -27,12 +41,15 @@ const REQUIRED_SPLIT_CASES = [
 ];
 
 const REQUIRED_DIFF_CASES = [
+  "diff-lines",
+  "diff-trailing-blank-line",
   "diff-comment-add",
   "diff-comment-remove",
   "diff-plain-to-comment",
   "diff-comment-to-plain",
   "diff-indented-comment",
   "diff-duplicates",
+  "diff-duplicates-remove-one",
   "diff-whitespace",
 ];
 
@@ -59,6 +76,21 @@ const REQUIRED_TITLE_CASES = [
   "title-multiple-dots",
   "title-non-date",
   "title-no-dot",
+  "title-dot-at-start",
+];
+
+const REQUIRED_DIVERGENCES = [
+  ["diffParagraphs", "diff-comment-remove", "IMP-04"],
+  ["diffParagraphs", "diff-comment-to-plain", "IMP-04"],
+  ["diffParagraphs", "diff-indented-comment", "IMP-04"],
+  ["diffParagraphs", "diff-duplicates", "IMP-04"],
+  ["diffParagraphs", "diff-duplicates-remove-one", "IMP-04"],
+  ["diffParagraphs", "diff-whitespace", "IMP-04"],
+  ["diffParagraphs", "diff-trailing-blank-line", "IMP-04"],
+  ["processSegment", "process-trims-and-extracts-tags", "IMP-14"],
+  ["processSegment", "process-indexes-comment-legacy", "IMP-04"],
+  ["indexPaths", "index-comments-full-vs-live", "IMP-04"],
+  ["indexPaths", "index-duplicates-full-vs-live", "IMP-04"],
 ];
 
 test("checked-in fixtures match their schemas", () => {
@@ -131,15 +163,19 @@ test("every required case and known divergence is present", () => {
     assert.ok(item.knownDivergence.expectedTarget);
   }
 
-  const commentProcess = segmentation.processSegment.find(
-    (item) => item.id === "process-indexes-comment-legacy",
-  );
-  assert.equal(commentProcess.knownDivergence.improvement, "IMP-04");
-
-  const commentPath = segmentation.indexPaths.find(
-    (item) => item.id === "index-comments-full-vs-live",
-  );
-  assert.equal(commentPath.knownDivergence.improvement, "IMP-04");
+  for (const [collection, id, improvement] of REQUIRED_DIVERGENCES) {
+    const item = segmentation[collection].find((entry) => entry.id === id);
+    assert.ok(item, `missing ${collection} case ${id}`);
+    assert.ok(
+      item.knownDivergence,
+      `missing knownDivergence on ${collection} case ${id}`,
+    );
+    assert.equal(
+      item.knownDivergence.improvement,
+      improvement,
+      `unexpected improvement tag on ${collection} case ${id}`,
+    );
+  }
 
   const treeEntries = treeListing.cases[0].expected;
   assert.ok(treeEntries.some((entry) => entry.isDir));
@@ -151,7 +187,16 @@ test("every required case and known divergence is present", () => {
   );
 });
 
-test("fixture generation is deterministic and matches checked-in JSON bytes", async () => {
+test("fixture generation is deterministic and matches checked-in JSON bytes", async (t) => {
+  const missingLegacyFiles = findMissingLegacySourceFiles();
+  if (missingLegacyFiles.length > 0) {
+    t.skip(
+      `legacy source files are absent; skipping regeneration check: ${missingLegacyFiles.join(", ")}`,
+    );
+    return;
+  }
+
+  const { buildFixtures } = await import("./generate.mjs");
   const first = await buildFixtures();
   const second = await buildFixtures();
 
@@ -163,6 +208,48 @@ test("fixture generation is deterministic and matches checked-in JSON bytes", as
     { encoding: "utf8" },
   );
   assert.match(cliOutput, /fixtures match the legacy generator output/);
+});
+
+test("checked-in fixture validation does not import legacy modules", () => {
+  const blockedLegacyUrls = LEGACY_SOURCE_FILES.map((relativePath) =>
+    pathToFileURL(path.join(REPO_ROOT, relativePath)).href,
+  );
+  const script = `
+    import { registerHooks } from "node:module";
+    import path from "node:path";
+    import { pathToFileURL } from "node:url";
+
+    const repoRoot = process.env.FIXTURE_TEST_REPO_ROOT;
+    const blocked = new Set(
+      ${JSON.stringify(blockedLegacyUrls)},
+    );
+
+    registerHooks({
+      resolve(specifier, context, nextResolve) {
+        const resolved = nextResolve(specifier, context);
+        if (blocked.has(resolved.url)) {
+          throw new Error(\`legacy module imported: \${resolved.url}\`);
+        }
+        return resolved;
+      },
+    });
+
+    const { validateCheckedInFixtures } = await import(
+      pathToFileURL(path.join(repoRoot, "fixtures/validate.mjs")).href
+    );
+    validateCheckedInFixtures();
+    console.log("fixture validation ok");
+  `;
+
+  const output = execFileSync(
+    process.execPath,
+    ["--input-type=module", "-e", script],
+    {
+      encoding: "utf8",
+      env: { ...process.env, FIXTURE_TEST_REPO_ROOT: REPO_ROOT },
+    },
+  );
+  assert.match(output, /fixture validation ok/);
 });
 
 test("schema validation rejects malformed segmentation fixtures", () => {
