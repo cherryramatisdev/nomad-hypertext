@@ -1,0 +1,264 @@
+{
+  "schemaVersion": 1,
+  "generator": "fixtures/generate.mjs",
+  "legacySource": "main.cjs read-dir IPC handler (main.cjs:59-90)",
+  "virtualTree": {
+    "/notes": [
+      {
+        "name": ".hidden.md",
+        "isDir": false,
+        "birthtime": "2019-01-01T00:00:00.000Z",
+        "mtime": "2024-01-01T00:00:00.000Z"
+      },
+      {
+        "name": ".git",
+        "isDir": true,
+        "birthtime": "2019-01-02T00:00:00.000Z",
+        "mtime": "2024-01-02T00:00:00.000Z"
+      },
+      {
+        "name": "2024-01-15.md",
+        "isDir": false,
+        "birthtime": "2018-02-03T04:05:06.000Z",
+        "mtime": "2024-02-01T10:00:00.000Z"
+      },
+      {
+        "name": "2023-12-31.meeting.notes.md",
+        "isDir": false,
+        "birthtime": "2018-03-04T05:06:07.000Z",
+        "mtime": "2024-01-05T09:30:00.000Z"
+      },
+      {
+        "name": "2024-06-01",
+        "isDir": true,
+        "birthtime": "2018-04-05T06:07:08.000Z",
+        "mtime": "2024-06-01T12:00:00.000Z"
+      },
+      {
+        "name": "archive",
+        "isDir": true,
+        "birthtime": "2022-05-01T00:00:00.000Z",
+        "mtime": "2023-02-02T00:00:00.000Z"
+      },
+      {
+        "name": "projects.v2",
+        "isDir": true,
+        "birthtime": "2023-03-03T00:00:00.000Z",
+        "mtime": "2024-03-03T00:00:00.000Z"
+      },
+      {
+        "name": "plain-note.md",
+        "isDir": false,
+        "birthtime": "2021-07-04T12:00:00.000Z",
+        "mtime": "2024-04-04T13:00:00.000Z"
+      },
+      {
+        "name": "draft.v1.txt",
+        "isDir": false,
+        "birthtime": "2025-02-02T08:30:00.000Z",
+        "mtime": "2025-02-02T08:31:00.000Z"
+      },
+      {
+        "name": "journal.txt",
+        "isDir": false,
+        "birthtime": "2020-01-01T00:00:00.000Z",
+        "mtime": "2024-05-05T00:00:00.000Z"
+      },
+      {
+        "name": "notes.backup.md",
+        "isDir": false,
+        "birthtime": "2020-06-06T00:00:00.000Z",
+        "mtime": "2024-06-06T00:00:00.000Z"
+      },
+      {
+        "name": "NOTES.MD",
+        "isDir": false,
+        "birthtime": "2017-01-01T00:00:00.000Z",
+        "mtime": "2024-07-07T00:00:00.000Z"
+      },
+      {
+        "name": "diagram.png",
+        "isDir": false,
+        "birthtime": "2017-01-02T00:00:00.000Z",
+        "mtime": "2024-07-08T00:00:00.000Z"
+      },
+      {
+        "name": "README",
+        "isDir": false,
+        "birthtime": "2017-01-03T00:00:00.000Z",
+        "mtime": "2024-07-09T00:00:00.000Z"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "read-dir-ascending-default",
+      "description": "Handler called without the descending argument (defaults to false): dirs first, then ascending created time.",
+      "directory": "/notes",
+      "descending": null,
+      "expected": [
+        {
+          "name": "archive",
+          "path": "/notes/archive",
+          "createdTime": "2022-05-01T00:00:00.000Z",
+          "modifiedTime": "2023-02-02T00:00:00.000Z",
+          "isDir": true
+        },
+        {
+          "name": "projects.v2",
+          "path": "/notes/projects.v2",
+          "createdTime": "2023-03-03T00:00:00.000Z",
+          "modifiedTime": "2024-03-03T00:00:00.000Z",
+          "isDir": true
+        },
+        {
+          "name": "2024-06-01",
+          "path": "/notes/2024-06-01",
+          "createdTime": "2024-06-01T00:00:00.000Z",
+          "modifiedTime": "2024-06-01T12:00:00.000Z",
+          "isDir": true
+        },
+        {
+          "name": "journal.txt",
+          "path": "/notes/journal.txt",
+          "createdTime": "2020-01-01T00:00:00.000Z",
+          "modifiedTime": "2024-05-05T00:00:00.000Z",
+          "isDir": false
+        },
+        {
+          "name": "notes.backup.md",
+          "path": "/notes/notes.backup.md",
+          "createdTime": "2020-06-06T00:00:00.000Z",
+          "modifiedTime": "2024-06-06T00:00:00.000Z",
+          "isDir": false
+        },
+        {
+          "name": "plain-note.md",
+          "path": "/notes/plain-note.md",
+          "createdTime": "2021-07-04T12:00:00.000Z",
+          "modifiedTime": "2024-04-04T13:00:00.000Z",
+          "isDir": false
+        },
+        {
+          "name": "2023-12-31.meeting.notes.md",
+          "path": "/notes/2023-12-31.meeting.notes.md",
+          "createdTime": "2023-12-31T00:00:00.000Z",
+          "modifiedTime": "2024-01-05T09:30:00.000Z",
+          "isDir": false
+        },
+        {
+          "name": "2024-01-15.md",
+          "path": "/notes/2024-01-15.md",
+          "createdTime": "2024-01-15T00:00:00.000Z",
+          "modifiedTime": "2024-02-01T10:00:00.000Z",
+          "isDir": false
+        },
+        {
+          "name": "draft.v1.txt",
+          "path": "/notes/draft.v1.txt",
+          "createdTime": "2025-02-02T08:30:00.000Z",
+          "modifiedTime": "2025-02-02T08:31:00.000Z",
+          "isDir": false
+        }
+      ]
+    },
+    {
+      "id": "read-dir-descending",
+      "description": "Handler called with descending=true: dirs still first, newest created time first within each group.",
+      "directory": "/notes",
+      "descending": true,
+      "expected": [
+        {
+          "name": "2024-06-01",
+          "path": "/notes/2024-06-01",
+          "createdTime": "2024-06-01T00:00:00.000Z",
+          "modifiedTime": "2024-06-01T12:00:00.000Z",
+          "isDir": true
+        },
+        {
+          "name": "projects.v2",
+          "path": "/notes/projects.v2",
+          "createdTime": "2023-03-03T00:00:00.000Z",
+          "modifiedTime": "2024-03-03T00:00:00.000Z",
+          "isDir": true
+        },
+        {
+          "name": "archive",
+          "path": "/notes/archive",
+          "createdTime": "2022-05-01T00:00:00.000Z",
+          "modifiedTime": "2023-02-02T00:00:00.000Z",
+          "isDir": true
+        },
+        {
+          "name": "draft.v1.txt",
+          "path": "/notes/draft.v1.txt",
+          "createdTime": "2025-02-02T08:30:00.000Z",
+          "modifiedTime": "2025-02-02T08:31:00.000Z",
+          "isDir": false
+        },
+        {
+          "name": "2024-01-15.md",
+          "path": "/notes/2024-01-15.md",
+          "createdTime": "2024-01-15T00:00:00.000Z",
+          "modifiedTime": "2024-02-01T10:00:00.000Z",
+          "isDir": false
+        },
+        {
+          "name": "2023-12-31.meeting.notes.md",
+          "path": "/notes/2023-12-31.meeting.notes.md",
+          "createdTime": "2023-12-31T00:00:00.000Z",
+          "modifiedTime": "2024-01-05T09:30:00.000Z",
+          "isDir": false
+        },
+        {
+          "name": "plain-note.md",
+          "path": "/notes/plain-note.md",
+          "createdTime": "2021-07-04T12:00:00.000Z",
+          "modifiedTime": "2024-04-04T13:00:00.000Z",
+          "isDir": false
+        },
+        {
+          "name": "notes.backup.md",
+          "path": "/notes/notes.backup.md",
+          "createdTime": "2020-06-06T00:00:00.000Z",
+          "modifiedTime": "2024-06-06T00:00:00.000Z",
+          "isDir": false
+        },
+        {
+          "name": "journal.txt",
+          "path": "/notes/journal.txt",
+          "createdTime": "2020-01-01T00:00:00.000Z",
+          "modifiedTime": "2024-05-05T00:00:00.000Z",
+          "isDir": false
+        }
+      ]
+    }
+  ],
+  "titleCases": [
+    {
+      "id": "title-single-dot",
+      "fileName": "2024-01-15.md",
+      "expectedTitle": "2024-01-15"
+    },
+    {
+      "id": "title-multiple-dots",
+      "fileName": "2023-12-31.meeting.notes.md",
+      "expectedTitle": "2023-12-31"
+    },
+    {
+      "id": "title-non-date",
+      "fileName": "draft.v1.txt",
+      "expectedTitle": "draft"
+    },
+    {
+      "id": "title-no-dot",
+      "fileName": "README",
+      "expectedTitle": "README"
+    },
+    {
+      "id": "title-dot-at-start",
+      "fileName": ".hidden.md",
+      "expectedTitle": ""
+    }
+  ]
+}

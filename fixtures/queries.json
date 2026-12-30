@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "corpusRoot": "corpus",
+  "queries": [
+    {
+      "id": "exact-pour-over-ratio",
+      "kind": "exact-term",
+      "query": "1:15 coffee to water ratio",
+      "expectedRelevant": [
+        {
+          "note": "brewing.md",
+          "blockText": "Use a 1:15 coffee to water ratio for pour-over."
+        }
+      ]
+    },
+    {
+      "id": "exact-burr-grinder",
+      "kind": "exact-term",
+      "query": "burr grinder even extraction",
+      "expectedRelevant": [
+        {
+          "note": "brewing.md",
+          "blockText": "A burr grinder gives a more even extraction than a blade grinder."
+        }
+      ]
+    },
+    {
+      "id": "exact-compost-bins",
+      "kind": "exact-term",
+      "query": "compost bins turned every two weeks",
+      "expectedRelevant": [
+        {
+          "note": "garden.txt",
+          "blockText": "Compost bins should be turned every two weeks."
+        }
+      ]
+    },
+    {
+      "id": "exact-universal-adapter",
+      "kind": "exact-term",
+      "query": "universal power adapter international outlets",
+      "expectedRelevant": [
+        {
+          "note": "travel/checklist.md",
+          "blockText": "Pack a universal power adapter for international outlets."
+        }
+      ]
+    },
+    {
+      "id": "related-tomato-moisture",
+      "kind": "related",
+      "query": "keeping tomato plants watered consistently",
+      "expectedRelevant": [
+        {
+          "note": "garden.txt",
+          "blockText": "Mulch around the base of tomato plants to keep soil moisture steady."
+        },
+        {
+          "note": "garden.txt",
+          "blockText": "Water deeply in the morning\nrather than lightly every evening."
+        }
+      ]
+    },
+    {
+      "id": "related-manual-coffee",
+      "kind": "related",
+      "query": "manual coffee preparation at home",
+      "expectedRelevant": [
+        {
+          "note": "brewing.md",
+          "blockText": "French press needs a coarse grind and four minutes of steeping."
+        },
+        {
+          "note": "brewing.md",
+          "blockText": "Cold brew concentrate is diluted with water or milk before serving."
+        }
+      ]
+    },
+    {
+      "id": "related-departure-prep",
+      "kind": "related",
+      "query": "getting electronics ready for an international trip",
+      "expectedRelevant": [
+        {
+          "note": "travel/checklist.md",
+          "blockText": "Pack a universal power adapter for international outlets."
+        },
+        {
+          "note": "travel/checklist.md",
+          "blockText": "Charge the camera batteries\nand clear the memory card before departure."
+        }
+      ]
+    },
+    {
+      "id": "related-companion-planting",
+      "kind": "related",
+      "query": "companion planting that deters insects",
+      "expectedRelevant": [
+        {
+          "note": "garden.txt",
+          "blockText": "Basil grows well next to tomatoes and repels some pests."
+        }
+      ]
+    },
+    {
+      "id": "irrelevant-car-alternator",
+      "kind": "irrelevant",
+      "query": "replace a car alternator belt",
+      "expectedRelevant": []
+    },
+    {
+      "id": "irrelevant-quarterly-tax",
+      "kind": "irrelevant",
+      "query": "quarterly estimated tax deadlines",
+      "expectedRelevant": []
+    },
+    {
+      "id": "irrelevant-quantum-error",
+      "kind": "irrelevant",
+      "query": "quantum error correction threshold",
+      "expectedRelevant": []
+    }
+  ]
+}
