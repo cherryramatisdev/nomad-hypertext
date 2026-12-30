@@ -14,9 +14,10 @@ starts Electron or touches the network.
 
 | Path | Role |
 | --- | --- |
-| `generate.mjs` | Deterministic Node script that runs legacy functions and writes the two golden JSON files. |
-| `validate.mjs` | Schema/cross-file validation functions used by tests and reusable by later milestones. |
-| `fixture.test.mjs` | `node:test` suite: schema validation, malformed-fixture rejection, coverage, determinism. |
+| `generate.mjs` | Deterministic Node script that runs legacy functions and writes the two golden JSON files. Requires the legacy sources. |
+| `validate.mjs` | Schema/cross-file validation functions used by tests and reusable by later milestones. Does not import legacy source files. |
+| `canonical-blocks.mjs` | Frozen local copy of the legacy segmentation/canonical block rules used to validate query labels against the corpus. |
+| `fixture.test.mjs` | `node:test` suite: schema validation, malformed-fixture rejection, coverage, determinism when legacy sources exist. |
 | `segmentation.json` | Goldens for `splitText`, `diffParagraphs`, `processSegment`, and full-vs-live index paths. |
 | `tree-listing.json` | Goldens for the `read-dir` IPC handler: filtering, titles, date parsing, sort order. |
 | `queries.json` | Hand-authored labeled query set (`exact-term`, `related`, `irrelevant`) over the corpus. |
@@ -57,7 +58,12 @@ paths:
 - No `editTime`, vectors, temporary paths or host timestamps are recorded.
 
 The test suite calls the generator twice and compares serialized JSON bytes,
-and also runs `generate.mjs --check` against the checked-in files.
+and also runs `generate.mjs --check` against the checked-in files. This
+regeneration check is skipped automatically when any legacy source file
+(`src/lib/splitFunction.js`, `src/lib/index.js`, `appDB.cjs`, `main.cjs`) is
+absent, so the checked-in JSON stays validatable with `node:test` after the
+legacy code is removed. The generator module is imported lazily only when that
+test runs.
 
 ## Fixture schemas
 
@@ -80,6 +86,9 @@ Any legacy case that the target design intentionally fixes has an optional
 `improvement` matches `IMP-<two digits>` and points at the backlog item that
 specifies the new behavior. `expectedTarget` mirrors the shape of the adjacent
 legacy `expected` value so S1/S2 tests can assert the fixed result directly.
+When the target removes a field, that field is omitted from `expectedTarget`:
+for example, `process-trims-and-extracts-tags` omits `insert.tags` because v1
+neither extracts nor stores tags (IMP-14 / implementation §2, §14).
 
 ### `segmentation.json`
 
@@ -181,7 +190,14 @@ Top level:
 
 | Fixture ID | Tag | Target behavior (from docs) |
 | --- | --- | --- |
+| `diff-comment-remove` | `IMP-04` | Target never indexes `//` comments, so removing an old comment produces no diff. |
+| `diff-comment-to-plain` | `IMP-04` | Target excludes the old comment and creates the new plain block `"note"`. |
 | `diff-indented-comment` | `IMP-04` | Target checks trimmed text for `//`, so indented comments are excluded in every path. |
+| `diff-duplicates` | `IMP-04` | Target keeps duplicates distinct: LCS deletes `"unique"` and creates `["dup", "new"]`. |
+| `diff-duplicates-remove-one` | `IMP-04` | Target gives duplicate blocks distinct identities, so removing one deletes one block. |
+| `diff-whitespace` | `IMP-04` | Target compares canonical trimmed text, so surrounding whitespace changes are not a block change. |
+| `diff-trailing-blank-line` | `IMP-04` | Target ignores empty blocks, so a trailing blank line is not a block change. |
+| `process-trims-and-extracts-tags` | `IMP-14` | Target v1 does not extract or store tags; the trimmed block is embedded/inserted without `tags`. |
 | `process-indexes-comment-legacy` | `IMP-04` | Target segmentation excludes `//` blocks from full indexing too. |
 | `index-comments-full-vs-live` | `IMP-04` | Full rebuild and incremental reconcile both exclude comments and produce identical blocks. |
 | `index-duplicates-full-vs-live` | `IMP-04` | Target reconciliation keeps duplicate lines as distinct blocks and full/incremental paths converge. |
@@ -198,8 +214,10 @@ and needs no network or model download to validate.
 queries and an empty set for `irrelevant` queries. Later milestones use this
 set for legacy-vs-Rust embedding parity (S0.3 / S3.4), retrieval tests (S4.2 /
 S4.3) and the IMP-10 evaluation baseline (S4.4). Query labels are validated
-against the corpus using the legacy segmentation rules, so a label that points
-at a missing, comment or non-canonical block fails the test suite.
+against the corpus using the frozen local canonical-block rules in
+`canonical-blocks.mjs` (a checked-in mirror of the legacy segmentation rules),
+so a label that points at a missing, comment or non-canonical block fails the
+test suite without depending on legacy source files.
 
 ## Validation rules enforced by `fixture.test.mjs`
 
@@ -210,8 +228,11 @@ at a missing, comment or non-canonical block fails the test suite.
   rejected (wrong schema version, bad types, duplicate IDs, bad IMP tag, bad
   date, wrong sort order, hidden entries, files before dirs, invalid kind,
   irrelevant query with expected blocks, missing/traversal/comment blocks).
-- Coverage test asserting every required case ID above exists.
+- Coverage test asserting every required case ID in the map above exists, and
+  asserting every known divergence listed above carries its declared `IMP` tag.
 - Determinism test building fixtures twice and asserting byte-identical JSON,
-  plus `generate.mjs --check` against the checked-in files.
+  plus `generate.mjs --check` against the checked-in files. Skipped cleanly
+  (via `t.skip`) when legacy source files are absent.
 - Query/corpus validation ensuring every labeled block exists as a canonical
-  non-comment block in the checked-in corpus.
+  non-comment block in the checked-in corpus, using the frozen local
+  `canonical-blocks.mjs` helper rather than importing legacy source modules.
